@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración de Usuario</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Contenido principal -->
+        <main class="main-content">
+            <header class="page-header">
+                <div class="breadcrumb">
+                    <span>Inicio</span>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>Configuración</span>
+                </div>
+                <h1>Configuración</h1>
+                <div class="id-info">
+                    ID de Recipok: <span>1745659302869</span>
+                </div>
+            </header>
+
+            <!-- Navegación por pestañas -->
+            <div class="tabs-navigation">
+                <a href="#datos-generales" class="tab-link active">Datos generales</a>
+                <a href="#formulacion" class="tab-link">Formulación</a>
+                <a href="#tarifas" class="tab-link">Tarifas de venta</a>
+                <a href="#documentos" class="tab-link">Configuración de documentos</a>
+                <a href="#conexion" class="tab-link">Datos maestros</a>
+                <a href="#traducciones" class="tab-link">Traducciones</a>
+                <a href="#seguridad" class="tab-link">Seguridad</a>
+            </div>
+
+            <!-- Contenedor de secciones -->
+            <div class="content-container">
+                <!-- Sección de datos generales -->
+                <section id="datos-generales" class="content-section active">
+                    <div class="card">
+                        <div class="section-header">
+                            <h2>Datos generales</h2>
+                            <p>Información básica de la configuración</p>
+                        </div>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="nombre-comercial">Nombre comercial <span class="optional">(OPC)</span></label>
+                                <input type="text" id="nombre-comercial" value="CambioBuenas">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="idioma">Idioma</label>
+                                <select id="idioma">
+                                    <option value="es" selected>Español</option>
+                                    <option value="en">English</option>
+                                    <option value="fr">Français</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="email-comercial">Email comercial <span class="optional">(OPC)</span></label>
+                                <input type="email" id="email-comercial">
+                            </div>
+                            
+                            <div class="form-group">
+                                <div class="file-upload-container">
+                                    <button class="btn btn-secondary">Añadir logo</button>
+                                    <button class="btn btn-secondary">Browse</button>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group full-width">
+                                <label for="descripcion">Descripción <span class="char-limit">(máx. 500 caracteres)</span></label>
+                                <textarea id="descripcion" rows="4"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="sector">Sector</label>
+                                <select id="sector">
+                                    <option value="1" selected>Fabricante de materias primas alimentarias</option>
+                                    <option value="2">Distribuidor</option>
+                                    <option value="3">Fabricante de productos finales</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="registro-sanitario">Nº de registro sanitario <span class="optional">(OPC)</span></label>
+                                <input type="text" id="registro-sanitario">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="numero-fiscal">Número fiscal (ej. CIF/NIF/RUT) <span class="optional">(OPC)</span> <i class="fas fa-info-circle tooltip-icon"></i></label>
+                                <input type="text" id="numero-fiscal">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pais">País</label>
+                                <select id="pais">
+                                    <option value="ve">Venezuela / Bolívar fuerte</option>
+                                    <option value="es">España</option>
+                                    <option value="mx">México</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="zona-horaria">Zona horaria</label>
+                                <select id="zona-horaria">
+                                    <option value="utc-4">UTC-4</option>
+                                    <option value="utc-5">UTC-5</option>
+                                    <option value="utc+1">UTC+1</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="region">Región o Estado</label>
+                                <select id="region">
+                                    <option value="sucre">Estado Sucre</option>
+                                    <option value="miranda">Miranda</option>
+                                    <option value="caracas">Caracas</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="provincia">Provincia o ciudad capital</label>
+                                <select id="provincia">
+                                    <option value="sucre">Municipio Sucre</option>
+                                    <option value="chacao">Chacao</option>
+                                    <option value="baruta">Baruta</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="direccion">Dirección <span class="optional">(OPC)</span></label>
+                                <input type="text" id="direccion">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="codigo-postal">Código postal <span class="optional">(OPC)</span></label>
+                                <input type="text" id="codigo-postal">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card mt-4">
+                        <div class="section-header">
+                            <h3>Configuración de multiempleado <i class="fas fa-info-circle tooltip-icon"></i></h3>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <label class="checkbox-container">
+                                Login centralizado
+                                <input type="checkbox" checked>
+                                <span class="checkmark"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="card mt-4">
+                        <div class="section-header">
+                            <h3>Configuración de envío de correos electrónicos</h3>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <label class="checkbox-container">
+                                Por receta descargada
+                                <input type="checkbox" checked>
+                                <span class="checkmark"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <label class="checkbox-container">
+                                Por tarea asignada
+                                <input type="checkbox" checked>
+                                <span class="checkmark"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <label class="checkbox-container">
+                                Por tarea finalizada
+                                <input type="checkbox" checked>
+                                <span class="checkmark"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="card mt-4">
+                        <div class="section-header">
+                            <h3>Configuración de documentos de salida</h3>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="nombre-documento">Nombre del documento de salida <span class="optional">(OPC)</span></label>
+                            <input type="text" id="nombre-documento" placeholder="Albarán">
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-primary">Guardar cambios</button>
+                        <button class="btn btn-secondary">Cancelar</button>
+                    </div>
+                </section>
+                
+                <!-- Otras secciones (ocultas por defecto) -->
+                <section id="formulacion" class="content-section">
+                    <!-- Contenido de Formulación -->
+                    <div class="card">
+                        <div class="section-header">
+                            <h2>Formulación</h2>
+                            <p>Configuración de parámetros de formulación</p>
+                        </div>
+                        <!-- Contenido de formulación -->
+                    </div>
+                </section>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Sección de configuración de envío de correos -->
+                <!-- <div class="card mt-4">
+                    <div class="section-header">
+                        <h3>Configuración de envío de correos electrónicos</h3>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="receta-descargada">
+                            <span class="checkmark"></span>
+                            <span>Por receta descargada</span>
+                        </label>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="tarea-asignada">
+                            <span class="checkmark"></span>
+                            <span>Por tarea asignada</span>
+                        </label>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="tarea-finalizada">
+                            <span class="checkmark"></span>
+                            <span>Por tarea finalizada</span>
+                        </label>
+                    </div>
+                </div> -->
+                
+                <!-- Sección de configuración de documentos de salida -->
+                <!-- <div class="card mt-4">
+                    <div class="section-header">
+                        <h3>Configuración de documentos de salida</h3>
+                    </div>
+                    <div class="form-group">
+                        <label for="nombre-documento">Nombre del documento de salida <span class="optional">(opc)</span></label>
+                        <select id="nombre-documento">
+                            <option value="albaran">Albarán</option>
+                            <option value="factura">Factura</option>
+                            <option value="pedido">Pedido</option>
+                        </select>
+                    </div>
+                </div> -->
+            </div>
+            
+            <!-- Botones de acción -->
+            <!-- <div class="action-buttons">
+                <button class="btn btn-primary">Guardar</button>
+                <button class="btn btn-secondary">Cancelar</button>
+            </div> -->
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
