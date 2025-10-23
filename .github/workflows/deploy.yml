@@ -1,12 +1,11 @@
 name: Deploy to GitHub Pages
 
 on:
-  # Ejecutar en push a main
   push:
     branches: [ main ]
-  
-  # Permitir ejecución manual desde la interfaz de GitHub
-  workflow_dispatch:
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:  # Permite ejecución manual
 
 # Configurar permisos para GitHub Pages
 permissions:
@@ -28,19 +27,45 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         
+      - name: Debug - List files
+        run: |
+          echo "📁 Archivos en el repositorio:"
+          ls -la
+          echo "📁 Archivos en .github/workflows:"
+          ls -la .github/workflows/
+        
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '18'
           cache: 'npm'
           
+      - name: Debug - Node version
+        run: |
+          echo "📦 Versión de Node.js:"
+          node --version
+          echo "📦 Versión de npm:"
+          npm --version
+          
       - name: Install dependencies
         run: npm ci
+        
+      - name: Debug - Dependencies
+        run: |
+          echo "📦 Dependencias instaladas:"
+          npm list --depth=0
         
       - name: Build application
         run: npm run build
         env:
           NODE_ENV: production
+          
+      - name: Debug - Build output
+        run: |
+          echo "📁 Contenido de dist:"
+          ls -la dist/
+          echo "📄 Contenido de dist/index.html:"
+          head -20 dist/index.html
           
       - name: Setup Pages
         uses: actions/configure-pages@v4
