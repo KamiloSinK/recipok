@@ -94,7 +94,7 @@ const variantStyles = computed(() => {
       focusRing: 'focus:ring-gray-500'
     }
   }
-  
+
   return variants[props.variant]
 })
 
@@ -122,7 +122,7 @@ const navClasses = computed(() => {
 // Función para obtener las clases de cada tab
 const getTabClasses = (tab: TabItem) => {
   const isActive = activeId.value === tab.id
-  
+
   const baseClasses = [
     'group',
     'px-3',
@@ -191,7 +191,7 @@ const updateScrollState = () => {
   }
 
   const hasOverflow = element.scrollWidth > element.clientWidth + 2
-  
+
   scrollState.value = {
     showScrollUI: hasOverflow,
     showLeftShadow: hasOverflow && element.scrollLeft > 0,
@@ -203,7 +203,7 @@ const updateScrollState = () => {
 const scrollLeft = () => {
   const element = navRef.value
   if (!element) return
-  
+
   const scrollAmount = Math.max(160, element.clientWidth * 0.6)
   element.scrollBy({ left: -scrollAmount, behavior: 'smooth' })
 }
@@ -212,7 +212,7 @@ const scrollLeft = () => {
 const scrollRight = () => {
   const element = navRef.value
   if (!element) return
-  
+
   const scrollAmount = Math.max(160, element.clientWidth * 0.6)
   element.scrollBy({ left: scrollAmount, behavior: 'smooth' })
 }
@@ -221,13 +221,13 @@ const scrollRight = () => {
 const scrollToActiveTab = () => {
   const element = navRef.value
   if (!element) return
-  
+
   const activeElement = element.querySelector(`#tab-${activeId.value}`) as HTMLElement | null
   if (activeElement) {
-    activeElement.scrollIntoView({ 
-      inline: 'nearest', 
-      block: 'nearest', 
-      behavior: 'smooth' 
+    activeElement.scrollIntoView({
+      inline: 'nearest',
+      block: 'nearest',
+      behavior: 'smooth'
     })
   }
 }
@@ -241,7 +241,7 @@ const resolveInitialTabId = (): string => {
       return hashId
     }
   }
-  
+
   // 2. Intentar obtener desde localStorage
   if (props.persist && typeof window !== 'undefined') {
     try {
@@ -249,16 +249,16 @@ const resolveInitialTabId = (): string => {
       if (savedId && props.tabs.some(tab => tab.id === savedId)) {
         return savedId
       }
-    } catch (error) {
+    } catch {
       // Ignorar errores de localStorage
     }
   }
-  
+
   // 3. Usar el valor del v-model
   if (props.modelValue && props.tabs.some(tab => tab.id === props.modelValue)) {
     return props.modelValue
   }
-  
+
   // 4. Fallback al primer tab disponible
   return props.tabs[0]?.id ?? ''
 }
@@ -267,14 +267,14 @@ const resolveInitialTabId = (): string => {
 const setActiveTab = (tabId: string) => {
   const tab = props.tabs.find(t => t.id === tabId)
   if (!tab || tab.disabled) return
-  
+
   activeId.value = tabId
 }
 
 // Función para manejar eventos de teclado (navegación con flechas)
 const handleKeydown = (event: KeyboardEvent) => {
   const currentIndex = props.tabs.findIndex(tab => tab.id === activeId.value)
-  
+
   switch (event.key) {
     case 'ArrowRight':
     case 'ArrowDown':
@@ -288,7 +288,7 @@ const handleKeydown = (event: KeyboardEvent) => {
         }
       }
       break
-      
+
     case 'ArrowLeft':
     case 'ArrowUp':
       event.preventDefault()
@@ -301,7 +301,7 @@ const handleKeydown = (event: KeyboardEvent) => {
         }
       }
       break
-      
+
     case 'Home':
       event.preventDefault()
       // Ir al primer tab habilitado
@@ -310,7 +310,7 @@ const handleKeydown = (event: KeyboardEvent) => {
         setActiveTab(firstEnabledTab.id)
       }
       break
-      
+
     case 'End':
       event.preventDefault()
       // Ir al último tab habilitado
@@ -328,12 +328,12 @@ const handleKeydown = (event: KeyboardEvent) => {
 // Función para manejar clics en tabs
 const handleTabClick = (event: MouseEvent, tabId: string, disabled?: boolean) => {
   emit('tab-click', tabId, event)
-  
+
   if (disabled) {
     event.preventDefault()
     return
   }
-  
+
   event.preventDefault()
   setActiveTab(tabId)
 }
@@ -341,7 +341,7 @@ const handleTabClick = (event: MouseEvent, tabId: string, disabled?: boolean) =>
 // Función para manejar cambios en el hash de la URL
 const handleHashChange = () => {
   if (!props.syncWithHash || typeof window === 'undefined') return
-  
+
   const hashId = window.location.hash.slice(1)
   if (hashId && props.tabs.some(tab => tab.id === hashId)) {
     setActiveTab(hashId)
@@ -351,7 +351,7 @@ const handleHashChange = () => {
 // Watchers para sincronizar estado
 watch(() => props.modelValue, (newValue) => {
   if (!newValue) return
-  
+
   if (newValue !== activeId.value && props.tabs.some(tab => tab.id === newValue)) {
     activeId.value = newValue
   }
@@ -361,16 +361,16 @@ watch(activeId, (newId) => {
   // Emitir eventos de cambio
   emit('update:modelValue', newId)
   emit('change', newId)
-  
+
   // Persistir en localStorage si está habilitado
   if (props.persist && typeof window !== 'undefined') {
     try {
       localStorage.setItem(props.storageKey, newId)
-    } catch (error) {
+    } catch {
       // Ignorar errores de localStorage
     }
   }
-  
+
   // Sincronizar con hash de URL si está habilitado
   if (props.syncWithHash && typeof window !== 'undefined') {
     const newHash = `#${newId}`
@@ -378,7 +378,7 @@ watch(activeId, (newId) => {
       history.replaceState(null, '', newHash)
     }
   }
-  
+
   // Mantener el tab activo visible y actualizar UI de scroll
   nextTick(() => {
     scrollToActiveTab()
@@ -390,15 +390,15 @@ watch(activeId, (newId) => {
 onMounted(() => {
   // Inicializar el tab activo
   activeId.value = resolveInitialTabId()
-  
+
   // Configurar listeners de eventos
   if (props.syncWithHash && typeof window !== 'undefined') {
     window.addEventListener('hashchange', handleHashChange)
   }
-  
+
   if (typeof window !== 'undefined') {
     window.addEventListener('resize', updateScrollState)
-    
+
     nextTick(() => {
       updateScrollState()
       scrollToActiveTab()
@@ -411,7 +411,7 @@ onBeforeUnmount(() => {
   if (props.syncWithHash && typeof window !== 'undefined') {
     window.removeEventListener('hashchange', handleHashChange)
   }
-  
+
   if (typeof window !== 'undefined') {
     window.removeEventListener('resize', updateScrollState)
   }
@@ -419,7 +419,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <!-- 
+  <!--
     Componente de tabs con navegación horizontal:
     - Soporte para scroll horizontal en móviles
     - Persistencia en localStorage opcional
@@ -430,7 +430,7 @@ onBeforeUnmount(() => {
   -->
   <div v-bind="$attrs" class="relative">
     <!-- Navegación de tabs con scroll horizontal -->
-    <div 
+    <div
       ref="navRef"
       role="tablist"
       :class="navClasses"
@@ -454,7 +454,7 @@ onBeforeUnmount(() => {
         <span v-if="tab.icon" class="mr-1">
           {{ tab.icon }}
         </span>
-        
+
         <!-- Label del tab -->
         {{ tab.label }}
       </a>
@@ -465,7 +465,7 @@ onBeforeUnmount(() => {
       v-if="scrollState.showScrollUI && scrollState.showLeftShadow"
       class="pointer-events-none absolute left-0 top-0 h-full w-8 bg-gradient-to-r from-white to-transparent"
     />
-    
+
     <div
       v-if="scrollState.showScrollUI && scrollState.showRightShadow"
       class="pointer-events-none absolute right-0 top-0 h-full w-8 bg-gradient-to-l from-white to-transparent"
@@ -481,7 +481,7 @@ onBeforeUnmount(() => {
     >
       ‹
     </button>
-    
+
     <button
       v-if="scrollState.showScrollUI && scrollState.showRightShadow"
       type="button"
@@ -493,14 +493,14 @@ onBeforeUnmount(() => {
     </button>
   </div>
 
-  <!-- 
+  <!--
     Contenido de los tabs:
     - Slot con props para el tab activo y función para cambiar tabs
     - Permite implementación flexible del contenido de cada panel
   -->
   <div class="bg-white">
-    <slot 
-      :active-id="activeId" 
+    <slot
+      :active-id="activeId"
       :set-active="setActiveTab"
       :tabs="props.tabs"
     />

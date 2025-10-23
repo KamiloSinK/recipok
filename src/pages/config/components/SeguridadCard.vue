@@ -19,7 +19,7 @@ watch(enabled, (val) => {
 </script>
 
 <template>
-  <BaseCard title="Segundo factor de autenticación" variant="info" description="El administrador recibe un código en el correo necesario para iniciar sesión." body-class="space-y-2">
+  <BaseCard title="Segundo factor de autenticación" variant="default" description="El administrador recibe un código en el correo necesario para iniciar sesión." body-class="space-y-2">
     <template #actions>
       <div class="flex items-center gap-2">
         <BaseToggle v-model="enabled" variant="success" size="md" />

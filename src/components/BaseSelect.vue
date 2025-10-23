@@ -55,15 +55,15 @@ const getOptionValue = (option: OptionValue): string | number => {
     if (props.valueProp && option[props.valueProp] !== undefined) {
       return option[props.valueProp] as string | number
     }
-    
+
     // Usar propiedades estándar
     if (option.value !== undefined) return option.value as string | number
     if (option.label !== undefined) return option.label as string
-    
+
     // Fallback a JSON string
     return JSON.stringify(option)
   }
-  
+
   return typeof option === 'number' ? option : String(option)
 }
 
@@ -74,21 +74,21 @@ const getOptionLabel = (option: OptionValue): string => {
     if (props.labelProp && option[props.labelProp] !== undefined) {
       return String(option[props.labelProp])
     }
-    
+
     // Usar propiedades estándar
     if (option.label !== undefined) return String(option.label)
     if (option.value !== undefined) return String(option.value)
-    
+
     // Fallback a JSON string
     return JSON.stringify(option)
   }
-  
+
   return String(option)
 }
 
 // Índice de la opción seleccionada actualmente
 const selectedIndex = computed(() => {
-  return props.options.findIndex(option => 
+  return props.options.findIndex(option =>
     getOptionValue(option) === props.modelValue
   )
 })
@@ -96,12 +96,12 @@ const selectedIndex = computed(() => {
 // Label que se muestra en el botón del select
 const displayLabel = computed(() => {
   const index = selectedIndex.value
-  
+
   if (index >= 0) {
     const selectedOption = props.options[index]
-    return getOptionLabel(selectedOption)
+    return selectedOption ? getOptionLabel(selectedOption) : props.placeholder
   }
-  
+
   return props.placeholder
 })
 
@@ -147,13 +147,13 @@ const buttonClasses = computed(() => {
 // Función para abrir el menú desplegable
 const openMenu = () => {
   if (props.disabled || isOpen.value) return
-  
+
   isOpen.value = true
   activeIndex.value = selectedIndex.value >= 0 ? selectedIndex.value : 0
-  
+
   // Agregar listener para clics fuera del componente
   document.addEventListener('mousedown', handleClickOutside, true)
-  
+
   // Hacer scroll al elemento activo
   nextTick(() => scrollToActiveOption())
 }
@@ -161,10 +161,10 @@ const openMenu = () => {
 // Función para cerrar el menú desplegable
 const closeMenu = () => {
   if (!isOpen.value) return
-  
+
   isOpen.value = false
   activeIndex.value = -1
-  
+
   // Remover listener de clics fuera del componente
   document.removeEventListener('mousedown', handleClickOutside, true)
 }
@@ -189,7 +189,7 @@ const handleClickOutside = (event: MouseEvent) => {
 const selectOption = (index: number) => {
   const option = props.options[index]
   if (!option) return
-  
+
   const value = getOptionValue(option)
   emit('update:modelValue', value)
   closeMenu()
@@ -198,9 +198,9 @@ const selectOption = (index: number) => {
 // Manejador de eventos de teclado
 const handleKeydown = (event: KeyboardEvent) => {
   if (props.disabled) return
-  
+
   const optionsLength = props.options.length
-  
+
   switch (event.key) {
     case 'ArrowDown':
       event.preventDefault()
@@ -208,26 +208,26 @@ const handleKeydown = (event: KeyboardEvent) => {
         openMenu()
       } else {
         activeIndex.value = Math.min(
-          optionsLength - 1, 
+          optionsLength - 1,
           activeIndex.value < 0 ? 0 : activeIndex.value + 1
         )
         nextTick(() => scrollToActiveOption())
       }
       break
-      
+
     case 'ArrowUp':
       event.preventDefault()
       if (!isOpen.value) {
         openMenu()
       } else {
         activeIndex.value = Math.max(
-          0, 
+          0,
           activeIndex.value < 0 ? 0 : activeIndex.value - 1
         )
         nextTick(() => scrollToActiveOption())
       }
       break
-      
+
     case 'Enter':
       event.preventDefault()
       if (isOpen.value && activeIndex.value >= 0) {
@@ -236,12 +236,12 @@ const handleKeydown = (event: KeyboardEvent) => {
         openMenu()
       }
       break
-      
+
     case 'Escape':
       event.preventDefault()
       closeMenu()
       break
-      
+
     case 'Tab':
       closeMenu()
       break
@@ -253,16 +253,16 @@ const scrollToActiveOption = () => {
   const activeElement = listRef.value?.querySelector(
     `[data-index='${activeIndex.value}']`
   ) as HTMLElement | null
-  
+
   if (!activeElement || !listRef.value) return
-  
+
   const container = listRef.value
   const containerRect = container.getBoundingClientRect()
   const elementRect = activeElement.getBoundingClientRect()
-  
+
   const topOffset = elementRect.top - containerRect.top
   const bottomOffset = elementRect.bottom - containerRect.bottom
-  
+
   if (topOffset < 0) {
     container.scrollTop += topOffset
   } else if (bottomOffset > 0) {
@@ -282,7 +282,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <!-- 
+  <!--
     Componente select personalizable con dropdown:
     - Soporte para objetos complejos como opciones
     - Navegación por teclado completa
@@ -292,8 +292,8 @@ onBeforeUnmount(() => {
   -->
   <div ref="containerRef" class="relative space-y-1">
     <!-- Label opcional con indicador de requerido -->
-    <label 
-      v-if="label" 
+    <label
+      v-if="label"
       :for="$attrs.id as string"
       class="text-sm font-medium text-gray-700"
     >
@@ -313,7 +313,7 @@ onBeforeUnmount(() => {
       @keydown="handleKeydown"
     >
       <!-- Texto seleccionado o placeholder -->
-      <span 
+      <span
         class="block truncate"
         :class="{ 'text-gray-500': selectedIndex < 0 }"
       >
@@ -321,17 +321,17 @@ onBeforeUnmount(() => {
       </span>
 
       <!-- Icono de flecha -->
-      <svg 
+      <svg
         class="h-4 w-4 text-gray-500 transition-transform duration-200"
         :class="{ 'rotate-180': isOpen }"
-        viewBox="0 0 20 20" 
-        fill="currentColor" 
+        viewBox="0 0 20 20"
+        fill="currentColor"
         aria-hidden="true"
       >
-        <path 
+        <path
           fill-rule="evenodd"
           d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.25 8.29a.75.75 0 01-.02-1.08z"
-          clip-rule="evenodd" 
+          clip-rule="evenodd"
         />
       </svg>
     </button>
@@ -340,13 +340,13 @@ onBeforeUnmount(() => {
     <div class="relative">
       <div
         class="absolute left-0 right-0 z-50 mt-1 origin-top rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 transition-all duration-200"
-        :class="isOpen 
-          ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' 
+        :class="isOpen
+          ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 scale-95 -translate-y-1 pointer-events-none'
         "
       >
         <!-- Lista de opciones -->
-        <ul 
+        <ul
           ref="listRef"
           role="listbox"
           class="max-h-60 overflow-auto py-1 focus:outline-none"
@@ -368,10 +368,10 @@ onBeforeUnmount(() => {
             @mouseenter="handleOptionHover(index)"
           >
             <!-- Slot personalizable para el contenido de la opción -->
-            <slot 
-              name="option" 
-              :option="option" 
-              :index="index" 
+            <slot
+              name="option"
+              :option="option"
+              :index="index"
               :selected="selectedIndex === index"
               :active="activeIndex === index"
             >
@@ -380,8 +380,8 @@ onBeforeUnmount(() => {
           </li>
 
           <!-- Mensaje cuando no hay opciones -->
-          <li 
-            v-if="options.length === 0" 
+          <li
+            v-if="options.length === 0"
             class="px-3 py-2 text-sm text-gray-500"
           >
             No hay opciones disponibles
@@ -391,16 +391,16 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Mensaje de ayuda (solo si no hay error) -->
-    <p 
-      v-if="helper && !error" 
+    <p
+      v-if="helper && !error"
       class="text-xs text-gray-500"
     >
       {{ helper }}
     </p>
 
     <!-- Mensaje de error (prioridad sobre helper) -->
-    <p 
-      v-if="error" 
+    <p
+      v-if="error"
       class="text-xs text-red-600"
     >
       {{ error }}

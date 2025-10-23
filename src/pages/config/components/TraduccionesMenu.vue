@@ -12,7 +12,7 @@
         >
           <label class="text-sm text-gray-700">{{ field.label }}</label>
           <BaseInput
-            v-model="translations[field.key]"
+            v-model="(translations as Record<string, string>)[field.key]"
             placeholder="Escribe la traducción"
             class="w-full"
             autocomplete="off"
@@ -22,14 +22,24 @@
 
       <!-- Acciones -->
       <div class="mt-6 flex justify-end gap-2">
-        <button class="btn btn-ghost" @click="reset">Restablecer</button>
-        <button class="btn btn-primary" @click="save">Guardar</button>
+        <button
+          class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          @click="reset"
+        >
+          Restablecer
+        </button>
+        <button
+          class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          @click="save"
+        >
+          Guardar
+        </button>
       </div>
     </div>
   </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive, onMounted } from 'vue'
 import BaseInput from '@/components/BaseInput.vue'
 
@@ -53,7 +63,7 @@ const fields = [
 ]
 
 const translations = reactive({})
-fields.forEach(f => (translations[f.key] = ''))
+fields.forEach(f => ((translations as Record<string, string>)[f.key] = ''))
 
 onMounted(() => {
   try {
@@ -61,10 +71,10 @@ onMounted(() => {
     if (saved) {
       const data = JSON.parse(saved)
       fields.forEach(f => {
-        if (typeof data?.[f.key] === 'string') translations[f.key] = data[f.key]
+        if (typeof data?.[f.key] === 'string') (translations as Record<string, string>)[f.key] = data[f.key]
       })
     }
-  } catch (e) {
+  } catch {
     // ignorar errores de parseo
   }
 })
@@ -74,7 +84,7 @@ function save() {
 }
 
 function reset() {
-  fields.forEach(f => (translations[f.key] = ''))
+  fields.forEach(f => ((translations as Record<string, string>)[f.key] = ''))
   localStorage.removeItem(localStorageKey)
 }
 </script>

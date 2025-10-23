@@ -94,7 +94,7 @@ onMounted(() => { restore() })
   <section class="px-4 py-6">
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
       <!-- Razones de devolución -->
-      <BaseCard title="Razones de devolución" variant="info" body-class="space-y-4 min-h-[280px] flex flex-col">
+      <BaseCard title="Razones de devolución" variant="default" body-class="space-y-4 min-h-[280px] flex flex-col">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
           <BaseInput v-model="razonNombre" label="Nombre" placeholder="Ej: Producto defectuoso" />
           <BaseSelect v-model="razonAfecta" :options="['Sí','No']" label="Afecta stock" />
@@ -125,7 +125,7 @@ onMounted(() => { restore() })
       </BaseCard>
 
       <!-- Etiquetas de recetas -->
-      <BaseCard title="Etiquetas de recetas" variant="info" body-class="space-y-4 min-h-[280px] flex flex-col">
+      <BaseCard title="Etiquetas de recetas" variant="default" body-class="space-y-4 min-h-[280px] flex flex-col">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
           <BaseInput v-model="etiquetaNombre" label="Nombre" placeholder="Ej: Sin gluten" class="sm:col-span-2" />
         </div>
@@ -151,7 +151,7 @@ onMounted(() => { restore() })
       </BaseCard>
 
       <!-- Familias de ingredientes -->
-      <BaseCard title="Familias de ingredientes" variant="info" body-class="space-y-4 min-h-[280px] flex flex-col">
+      <BaseCard title="Familias de ingredientes" variant="default" body-class="space-y-4 min-h-[280px] flex flex-col">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
           <BaseInput v-model="familiaNombre" label="Nombre" placeholder="Ej: Lácteos" class="sm:col-span-2" />
         </div>

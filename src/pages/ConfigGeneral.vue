@@ -133,6 +133,7 @@ provide('onLogoChange', onLogoChange)
     <BaseTabs v-model="activeTab" :tabs="tabItems" persist storage-key="config-tabs" sync-with-hash variant="warning">
       <template #default="{ activeId }">
         <div v-if="activeId === 'generales'" class="space-y-6">
+          <h2 class="text-xl font-semibold">Datos Generales</h2>
           <GeneralDataCard />
           <FiscalLocationCard />
           <MultiEmployeeCard />
@@ -150,31 +151,38 @@ provide('onLogoChange', onLogoChange)
         </div>
 
         <div v-else-if="activeId === 'formulacion'" class="space-y-6">
+          <h2 class="text-xl font-semibold">Formulación</h2>
           <FormulacionMenu />
         </div>
 
         <div v-else-if="activeId === 'tarifas'" class="space-y-6">
+          <h2 class="text-xl font-semibold">Tarifas de Venta</h2>
           <TarifasVentaMenu />
         </div>
 
         <div v-else-if="activeId === 'documentos'" class="space-y-6">
+          <h2 class="text-xl font-semibold">Configuración de Documentos</h2>
           <DocumentosConfigMenu />
         </div>
 
         <div v-else-if="activeId === 'maestros'" class="space-y-6">
+          <h2 class="text-xl font-semibold">Datos Maestros</h2>
           <DatosMaestrosMenu />
         </div>
 
         <div v-else-if="activeId === 'traducciones'" class="space-y-6">
+          <h2 class="text-xl font-semibold">Traducciones</h2>
           <TraduccionesMenu />
         </div>
 
         <div v-else-if="activeId === 'seguridad'" class="space-y-6">
+          <h2 class="text-xl font-semibold">Seguridad</h2>
           <SeguridadCard />
         </div>
 
         <div v-else class="p-6 text-sm text-gray-600">
-          Este tab está marcado como no implementado en esta vista. Solo se recrea "Datos generales".
+          <h2 class="text-xl font-semibold mb-4">Tab no implementado</h2>
+          <p>Este tab ({{ activeId }}) está marcado como no implementado en esta vista.</p>
         </div>
       </template>
     </BaseTabs>

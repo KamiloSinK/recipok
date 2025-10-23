@@ -14,7 +14,7 @@ interface TextInputProps {
 }
 
 // Valores por defecto específicos para texto
-const props = withDefaults(defineProps<TextInputProps>(), {
+withDefaults(defineProps<TextInputProps>(), {
   modelValue: '',
   disabled: false,
   required: false,
@@ -34,7 +34,7 @@ const handleUpdate = (value: string | number | null) => {
 </script>
 
 <template>
-  <!-- 
+  <!--
     Input de texto que extiende BaseInput:
     - Hereda todas las funcionalidades de BaseInput
     - Específicamente configurado para texto
