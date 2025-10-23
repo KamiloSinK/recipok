@@ -1,0 +1,61 @@
+# ---- Node / Vite / Vue project gitignore ----
+
+# Dependencies
+node_modules/
+
+# Build output
+/dist/
+/build/
+
+# Coverage & reports
+/coverage/
+/.nyc_output/
+
+# Vite cache (sometimes created at project root)
+/.vite/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.log
+
+# Environment files (keep .env.example tracked if you create one)
+.env
+.env.local
+.env.*.local
+
+# TypeScript incremental
+*.tsbuildinfo
+
+# OS junk
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# Editor/IDE swap & temp files (keep .vscode folder tracked)
+*.swp
+*.swo
+*.swx
+*.tmp
+.tmp/
+tmp/
+temp/
+.cache/
+.parcel-cache/
+.eslintcache
+.history/
+.idea/
+.vs/
+*.code-workspace
+
+# Packaging artifacts
+*.tgz
+
+# Storybook (if used)
+/storybook-static/
+
+# Jest/Testing (if used)
+/junit/
