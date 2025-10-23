@@ -1,58 +1,138 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-interface Props {
+// Propiedades del componente de tarjeta
+interface CardProps {
   title?: string
   description?: string
   padded?: boolean
-  variant?: 'default' | 'info' | 'success' | 'warning' | 'danger'
+  variant?: 'default' | 'bordered' | 'elevated' | 'flat'
   headerClass?: string
   bodyClass?: string
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  title: '',
-  description: '',
+// Valores por defecto para la tarjeta
+const props = withDefaults(defineProps<CardProps>(), {
   padded: true,
   variant: 'default',
-  headerClass: '',
-  bodyClass: '',
 })
 
-const classes = computed(() => {
-  const base = 'bg-white rounded-lg shadow-sm border '
-  const pad = props.padded ? 'p-6' : 'p-0'
-  const variants = {
-    default: 'border-gray-200',
-    info: 'border-teal-300',
-    success: 'border-emerald-300',
-    warning: 'border-amber-300',
-    danger: 'border-rose-300',
-  } as const
-  return `${base} ${variants[props.variant]} ${pad}`
+// Clases CSS computadas para el contenedor principal
+const cardClasses = computed(() => {
+  const baseClasses = [
+    'bg-white',
+    'rounded-lg',
+    'overflow-hidden',
+    'transition-all',
+    'duration-200'
+  ]
+
+  // Clases específicas según la variante
+  const variantClasses = {
+    default: ['border', 'border-gray-200'],
+    bordered: ['border-2', 'border-gray-300'],
+    elevated: ['shadow-lg', 'border', 'border-gray-100'],
+    flat: ['border-0']
+  }
+
+  return [...baseClasses, ...variantClasses[props.variant]].join(' ')
+})
+
+// Clases CSS para el header de la tarjeta
+const headerClasses = computed(() => {
+  const baseClasses = [
+    'border-b',
+    'border-gray-200',
+    'bg-gray-50'
+  ]
+
+  const paddingClasses = props.padded 
+    ? ['px-6', 'py-4'] 
+    : ['px-4', 'py-3']
+
+  // Combinar clases base, padding y clases personalizadas
+  const allClasses = [...baseClasses, ...paddingClasses]
+  
+  if (props.headerClass) {
+    allClasses.push(props.headerClass)
+  }
+
+  return allClasses.join(' ')
+})
+
+// Clases CSS para el cuerpo de la tarjeta
+const bodyClasses = computed(() => {
+  const paddingClasses = props.padded 
+    ? ['p-6'] 
+    : ['p-4']
+
+  // Combinar padding con clases personalizadas
+  const allClasses = [...paddingClasses]
+  
+  if (props.bodyClass) {
+    allClasses.push(props.bodyClass)
+  }
+
+  return allClasses.join(' ')
+})
+
+// Determinar si mostrar el header (tiene título, descripción o slot)
+const hasHeader = computed(() => {
+  return props.title || props.description
 })
 </script>
 
 <template>
-  <section :class="classes">
-    <header v-if="title || description || $slots.header" :class="['mb-4', headerClass]">
+  <!-- 
+    Componente de tarjeta flexible y reutilizable:
+    - Soporte para diferentes variantes visuales
+    - Header opcional con título y descripción
+    - Slots para contenido personalizable
+    - Clases CSS personalizables para header y body
+  -->
+  <div 
+    v-bind="$attrs"
+    :class="cardClasses"
+  >
+    <!-- Header de la tarjeta (solo si hay título, descripción o slot header) -->
+    <header 
+      v-if="hasHeader || $slots.header"
+      :class="headerClasses"
+    >
+      <!-- Slot personalizado para el header -->
       <slot name="header">
-        <div class="flex items-start justify-between gap-4">
-          <div>
-            <h3 v-if="title" class="text-lg font-semibold text-gray-900">{{ title }}</h3>
-            <p v-if="description" class="text-sm text-gray-600">{{ description }}</p>
-          </div>
-          <div class="flex-shrink-0">
-            <slot name="actions" />
-          </div>
+        <!-- Contenido por defecto del header -->
+        <div v-if="title || description">
+          <h3 
+            v-if="title" 
+            class="text-lg font-semibold text-gray-900"
+          >
+            {{ title }}
+          </h3>
+          <p 
+            v-if="description" 
+            class="mt-1 text-sm text-gray-600"
+            :class="{ 'mt-2': title }"
+          >
+            {{ description }}
+          </p>
         </div>
       </slot>
     </header>
 
-    <div :class="bodyClass">
+    <!-- Cuerpo principal de la tarjeta -->
+    <main :class="bodyClasses">
+      <!-- Slot por defecto para el contenido principal -->
       <slot />
-    </div>
-  </section>
-</template>
+    </main>
 
-<style scoped></style>
+    <!-- Footer opcional de la tarjeta -->
+    <footer 
+      v-if="$slots.footer"
+      class="border-t border-gray-200 bg-gray-50"
+      :class="props.padded ? 'px-6 py-4' : 'px-4 py-3'"
+    >
+      <slot name="footer" />
+    </footer>
+  </div>
+</template>

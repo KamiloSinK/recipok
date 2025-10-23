@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
+// Interfaz para definir las columnas de la tabla
 export interface Column {
   key: string
   label: string
@@ -10,6 +11,7 @@ export interface Column {
   formatter?: (value: any, row: any, index: number) => string
 }
 
+// Props del componente
 const props = defineProps<{
   items: any[]
   columns: Column[]
@@ -19,161 +21,309 @@ const props = defineProps<{
   selection?: 'none' | 'single' | 'multiple'
 }>()
 
+// Eventos que emite el componente
 const emit = defineEmits<{
-  (e: 'update:sort', payload: { sortBy: string | null; sortDir: 'asc' | 'desc' | null }): void
-  (e: 'page-change', payload: { page: number }): void
-  (e: 'selection-change', payload: any[]): void
-  (e: 'row-click', payload: { item: any; index: number }): void
+  'update:sort': [payload: { sortBy: string | null; sortDir: 'asc' | 'desc' | null }]
+  'page-change': [payload: { page: number }]
+  'selection-change': [payload: any[]]
+  'row-click': [payload: { item: any; index: number }]
 }>()
 
+// Estado reactivo del componente
 const search = ref('')
 const page = ref(1)
 const sortBy = ref<string | null>(null)
 const sortDir = ref<'asc' | 'desc' | null>(null)
 const internalSelected = ref<any[]>([])
 
+// Tamaño de página reactivo
 const pageSizeRef = ref(props.pageSize ?? 10)
-watch(() => props.pageSize, (v) => { if (typeof v === 'number') pageSizeRef.value = v })
+watch(() => props.pageSize, (newSize) => {
+  if (typeof newSize === 'number') {
+    pageSizeRef.value = newSize
+  }
+})
+
+// Propiedades computadas para configuración
 const pageSizeOptions = computed(() => props.pageSizes ?? [5, 10, 20, 50])
 const hasSelection = computed(() => (props.selection ?? 'none') !== 'none')
 
-function toggleSort(col: Column) {
+// Función para alternar el ordenamiento de columnas
+const toggleSort = (col: Column) => {
   if (!col.sortable) return
+  
   if (sortBy.value !== col.key) {
     sortBy.value = col.key
     sortDir.value = 'asc'
   } else {
-    sortDir.value = sortDir.value === 'asc' ? 'desc' : sortDir.value === 'desc' ? null : 'asc'
-    if (!sortDir.value) sortBy.value = null
+    sortDir.value = sortDir.value === 'asc' 
+      ? 'desc' 
+      : sortDir.value === 'desc' 
+        ? null 
+        : 'asc'
+    
+    if (!sortDir.value) {
+      sortBy.value = null
+    }
   }
+  
   emit('update:sort', { sortBy: sortBy.value, sortDir: sortDir.value })
 }
 
+// Búsqueda normalizada para filtrado
 const normalizedSearch = computed(() => search.value.trim().toLowerCase())
 
+// Items filtrados por búsqueda
 const filteredItems = computed(() => {
-  if (!props.searchable || normalizedSearch.value === '') return props.items
+  if (!props.searchable || normalizedSearch.value === '') {
+    return props.items
+  }
+  
   const term = normalizedSearch.value
   return props.items.filter((row) => {
-    return Object.values(row).some((v) => String(v ?? '').toLowerCase().includes(term))
+    return Object.values(row).some((value) => 
+      String(value ?? '').toLowerCase().includes(term)
+    )
   })
 })
 
-function compareValues(a: any, b: any) {
-  // Try numeric comparison first
-  const na = Number(a)
-  const nb = Number(b)
-  if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb
-  // Date comparison
-  const da = new Date(a as any)
-  const db = new Date(b as any)
-  if (!Number.isNaN(da.getTime()) && !Number.isNaN(db.getTime())) return da.getTime() - db.getTime()
-  // Fallback string
-  return String(a ?? '').localeCompare(String(b ?? ''), undefined, { sensitivity: 'base' })
+// Función para comparar valores en el ordenamiento
+const compareValues = (a: any, b: any) => {
+  // Intentar comparación numérica primero
+  const numA = Number(a)
+  const numB = Number(b)
+  if (!Number.isNaN(numA) && !Number.isNaN(numB)) {
+    return numA - numB
+  }
+  
+  // Comparación de fechas
+  const dateA = new Date(a as any)
+  const dateB = new Date(b as any)
+  if (!Number.isNaN(dateA.getTime()) && !Number.isNaN(dateB.getTime())) {
+    return dateA.getTime() - dateB.getTime()
+  }
+  
+  // Comparación de strings como fallback
+  return String(a ?? '').localeCompare(String(b ?? ''), undefined, { 
+    sensitivity: 'base' 
+  })
 }
 
+// Items ordenados según criterio actual
 const sortedItems = computed(() => {
-  if (!sortBy.value || !sortDir.value) return filteredItems.value
+  if (!sortBy.value || !sortDir.value) {
+    return filteredItems.value
+  }
+  
   const key = sortBy.value
-  const dir = sortDir.value
-  const copy = [...filteredItems.value]
-  copy.sort((a, b) => {
-    const cmp = compareValues(a?.[key], b?.[key])
-    return dir === 'asc' ? cmp : -cmp
+  const direction = sortDir.value
+  const itemsCopy = [...filteredItems.value]
+  
+  itemsCopy.sort((a, b) => {
+    const comparison = compareValues(a?.[key], b?.[key])
+    return direction === 'asc' ? comparison : -comparison
   })
-  return copy
+  
+  return itemsCopy
 })
 
-const pageCount = computed(() => Math.max(1, Math.ceil(sortedItems.value.length / pageSizeRef.value)))
+// Cálculo de páginas y paginación
+const pageCount = computed(() => 
+  Math.max(1, Math.ceil(sortedItems.value.length / pageSizeRef.value))
+)
+
 const pagedItems = computed(() => {
   const start = (page.value - 1) * pageSizeRef.value
   return sortedItems.value.slice(start, start + pageSizeRef.value)
 })
 
+// Resetear página cuando cambian los datos
 watch(sortedItems, () => {
-  // Reset page to 1 if data changes significantly
   page.value = 1
 })
 
-function updateSelectionOnPageChange() {
+// Función para manejar cambio de página
+const updateSelectionOnPageChange = () => {
   emit('page-change', { page: page.value })
 }
 
-function toggleRowSelected(item: any) {
-  const type = props.selection ?? 'none'
-  if (type === 'none') return
-  if (type === 'single') {
+// Función para alternar selección de fila
+const toggleRowSelected = (item: any) => {
+  const selectionType = props.selection ?? 'none'
+  if (selectionType === 'none') return
+  
+  if (selectionType === 'single') {
     internalSelected.value = [item]
   } else {
-    const idx = internalSelected.value.findIndex((x) => x === item)
-    if (idx >= 0) internalSelected.value.splice(idx, 1)
-    else internalSelected.value.push(item)
+    const index = internalSelected.value.findIndex((selectedItem) => selectedItem === item)
+    if (index >= 0) {
+      internalSelected.value.splice(index, 1)
+    } else {
+      internalSelected.value.push(item)
+    }
   }
+  
   emit('selection-change', internalSelected.value)
 }
 
-function isRowSelected(item: any) {
+// Verificar si una fila está seleccionada
+const isRowSelected = (item: any) => {
   return internalSelected.value.includes(item)
 }
 
-function toggleAllCurrentPage() {
-  const allSelected = pagedItems.value.every((it) => isRowSelected(it))
+// Alternar selección de todas las filas de la página actual
+const toggleAllCurrentPage = () => {
+  const allSelected = pagedItems.value.every((item) => isRowSelected(item))
+  
   if (allSelected) {
-    // Remove only current page items
-    internalSelected.value = internalSelected.value.filter((it) => !pagedItems.value.includes(it))
+    // Remover solo los items de la página actual
+    internalSelected.value = internalSelected.value.filter((item) => 
+      !pagedItems.value.includes(item)
+    )
   } else {
-    // Add missing items from current page
-    for (const it of pagedItems.value) {
-      if (!isRowSelected(it)) internalSelected.value.push(it)
+    // Agregar items faltantes de la página actual
+    for (const item of pagedItems.value) {
+      if (!isRowSelected(item)) {
+        internalSelected.value.push(item)
+      }
     }
   }
+  
   emit('selection-change', internalSelected.value)
+}
+
+// Clases computadas para estilos
+const searchInputClasses = computed(() => [
+  'block w-52 rounded-md border px-3 py-2 text-sm text-gray-900',
+  'placeholder:text-gray-400 shadow-sm focus:outline-none focus:ring-2',
+  'border-gray-300 focus:ring-blue-500'
+])
+
+const pageSizeSelectClasses = computed(() => [
+  'rounded-md border border-gray-300 px-2 py-1 text-sm text-gray-900',
+  'shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500'
+])
+
+const headerCellClasses = computed(() => (col: Column) => [
+  'py-2.5 px-3.5 text-gray-700 font-medium select-none',
+  {
+    'text-left': col.align === 'left' || !col.align,
+    'text-center': col.align === 'center',
+    'text-right': col.align === 'right',
+    'cursor-pointer': col.sortable
+  }
+])
+
+const bodyCellClasses = computed(() => (col: Column) => [
+  'py-2.5 px-3.5 text-gray-800',
+  {
+    'text-left': col.align === 'left' || !col.align,
+    'text-center': col.align === 'center',
+    'text-right': col.align === 'right'
+  }
+])
+
+const paginationButtonClasses = computed(() => [
+  'rounded-md bg-gray-100 text-gray-800 hover:bg-gray-200',
+  'focus:outline-none focus:ring-4 focus:ring-gray-300 px-3 py-1.5'
+])
+
+// Función para manejar click en fila
+const handleRowClick = (item: any, index: number) => {
+  emit('row-click', { item, index })
+}
+
+// Función para manejar cambio de tamaño de página
+const handlePageSizeChange = (event: Event) => {
+  const target = event.target as HTMLSelectElement
+  page.value = 1
+  pageSizeRef.value = Number(target.value)
+}
+
+// Función para ir a página anterior
+const goToPreviousPage = () => {
+  page.value = Math.max(1, page.value - 1)
+  updateSelectionOnPageChange()
+}
+
+// Función para ir a página siguiente
+const goToNextPage = () => {
+  page.value = Math.min(pageCount.value, page.value + 1)
+  updateSelectionOnPageChange()
 }
 </script>
 
 <template>
-  <div class="space-y-3">
-    <!-- Toolbar -->
+  <div v-bind="$attrs" class="space-y-3">
+    <!-- Barra de herramientas -->
     <div class="flex items-center justify-between gap-3 mb-3">
       <div class="flex items-center gap-2">
-        <slot name="top-left"></slot>
+        <slot name="top-left" />
       </div>
+      
       <div class="flex items-center gap-2">
-        <slot name="top-right"></slot>
+        <slot name="top-right" />
+        
+        <!-- Campo de búsqueda -->
         <div v-if="searchable" class="relative">
-          <input v-model="search" type="text" placeholder="Buscar..."
-            class="block w-52 rounded-md border px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 shadow-sm focus:outline-none focus:ring-2"
-            :class="'border-gray-300 focus:ring-blue-500'" />
+          <input 
+            v-model="search" 
+            type="text" 
+            placeholder="Buscar..."
+            :class="searchInputClasses"
+          />
         </div>
+        
+        <!-- Selector de tamaño de página -->
         <div class="flex items-center gap-2">
           <label class="text-sm text-gray-600">Filas:</label>
           <select
-            class="rounded-md border border-gray-300 px-2 py-1 text-sm text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            :value="pageSizeRef" @change="(e: any) => (page.value = 1, pageSizeRef.value = Number(e.target.value))">
-            <option v-for="n in pageSizeOptions" :key="n" :value="n">{{ n }}</option>
+            :value="pageSizeRef" 
+            :class="pageSizeSelectClasses"
+            @change="handlePageSizeChange"
+          >
+            <option 
+              v-for="size in pageSizeOptions" 
+              :key="size" 
+              :value="size"
+            >
+              {{ size }}
+            </option>
           </select>
         </div>
       </div>
     </div>
 
-    <!-- Table -->
+    <!-- Tabla -->
     <div class="overflow-x-auto rounded-md mb-3">
       <table class="min-w-full text-left text-sm w-full">
+        <!-- Encabezado de la tabla -->
         <thead>
           <tr class="bg-gray-50 border-b border-gray-200">
+            <!-- Columna de selección -->
             <th v-if="hasSelection" class="py-2.5 px-3.5 w-10">
-              <input v-if="selection === 'multiple'" type="checkbox" @change="toggleAllCurrentPage" />
+              <input 
+                v-if="selection === 'multiple'" 
+                type="checkbox" 
+                @change="toggleAllCurrentPage" 
+              />
             </th>
-            <th v-for="col in columns" :key="col.key" class="py-2.5 px-3.5 text-gray-700 font-medium select-none"
-              :class="{
-                'text-left': col.align === 'left' || !col.align,
-                'text-center': col.align === 'center',
-                'text-right': col.align === 'right',
-                'cursor-pointer': col.sortable
-              }" :style="{ width: col.width as any }" :aria-sort="sortBy === col.key ? (sortDir || 'none') : 'none'"
-              @click="toggleSort(col)">
+            
+            <!-- Columnas de datos -->
+            <th 
+              v-for="col in columns" 
+              :key="col.key" 
+              :class="headerCellClasses(col)"
+              :style="{ width: col.width as any }" 
+              :aria-sort="sortBy === col.key ? (sortDir || 'none') : 'none'"
+              @click="toggleSort(col)"
+            >
               <div class="flex items-center gap-1">
-                <slot :name="'header-' + col.key">{{ col.label }}</slot>
+                <slot :name="`header-${col.key}`">
+                  {{ col.label }}
+                </slot>
+                
+                <!-- Indicador de ordenamiento -->
                 <span v-if="col.sortable" class="text-xs text-gray-500">
                   <span v-if="sortBy === col.key && sortDir === 'asc'">▲</span>
                   <span v-else-if="sortBy === col.key && sortDir === 'desc'">▼</span>
@@ -183,37 +333,68 @@ function toggleAllCurrentPage() {
             </th>
           </tr>
         </thead>
+        
+        <!-- Cuerpo de la tabla -->
         <tbody class="divide-y divide-gray-200">
-          <tr v-for="(item, index) in pagedItems" :key="index" class="hover:bg-gray-50">
+          <!-- Filas de datos -->
+          <tr 
+            v-for="(item, index) in pagedItems" 
+            :key="index" 
+            class="hover:bg-gray-50"
+          >
+            <!-- Celda de selección -->
             <td v-if="hasSelection" class="py-2.5 px-3.5 w-10">
-              <template v-if="selection === 'single'">
-                <input type="radio" :checked="isRowSelected(item)" @change="toggleRowSelected(item)" />
-              </template>
-              <template v-else-if="selection === 'multiple'">
-                <input type="checkbox" :checked="isRowSelected(item)" @change="toggleRowSelected(item)" />
-              </template>
+              <input 
+                v-if="selection === 'single'"
+                type="radio" 
+                :checked="isRowSelected(item)" 
+                @change="toggleRowSelected(item)" 
+              />
+              <input 
+                v-else-if="selection === 'multiple'"
+                type="checkbox" 
+                :checked="isRowSelected(item)" 
+                @change="toggleRowSelected(item)" 
+              />
             </td>
-            <td v-for="col in columns" :key="col.key + '-' + index" class="py-2.5 px-3.5 text-gray-800" :class="{
-              'text-left': col.align === 'left' || !col.align,
-              'text-center': col.align === 'center',
-              'text-right': col.align === 'right'
-            }" @click="emit('row-click', { item, index })">
-              <slot :name="'cell-' + col.key" :item="item" :value="item[col.key]" :column="col" :index="index">
+            
+            <!-- Celdas de datos -->
+            <td 
+              v-for="col in columns" 
+              :key="`${col.key}-${index}`" 
+              :class="bodyCellClasses(col)"
+              @click="handleRowClick(item, index)"
+            >
+              <slot 
+                :name="`cell-${col.key}`" 
+                :item="item" 
+                :value="item[col.key]" 
+                :column="col" 
+                :index="index"
+              >
                 {{ col.formatter ? col.formatter(item[col.key], item, index) : item[col.key] }}
               </slot>
             </td>
           </tr>
+          
+          <!-- Fila de estado vacío -->
           <tr v-if="pagedItems.length === 0">
-            <td :colspan="columns.length + (hasSelection ? 1 : 0)" class="py-3 px-3 text-gray-500">
-              <slot name="empty">No hay datos para mostrar.</slot>
+            <td 
+              :colspan="columns.length + (hasSelection ? 1 : 0)" 
+              class="py-3 px-3 text-gray-500"
+            >
+              <slot name="empty">
+                No hay datos para mostrar.
+              </slot>
             </td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <!-- Pagination -->
+    <!-- Paginación -->
     <div class="mt-3 flex items-center justify-between text-sm text-gray-700 border-t border-gray-200 pt-3">
+      <!-- Información de registros -->
       <div>
         Mostrando
         <strong>{{ (page - 1) * pageSizeRef + Math.min(pagedItems.length, 1) }}</strong>
@@ -222,16 +403,24 @@ function toggleAllCurrentPage() {
         de
         <strong>{{ sortedItems.length }}</strong>
       </div>
+      
+      <!-- Controles de paginación -->
       <div class="flex items-center gap-2">
         <button
-          class="rounded-md bg-gray-100 text-gray-800 hover:bg-gray-200 focus:outline-none focus:ring-4 focus:ring-gray-300 px-3 py-1.5"
-          :disabled="page <= 1" @click="page = Math.max(1, page - 1); updateSelectionOnPageChange()">
+          :class="paginationButtonClasses"
+          :disabled="page <= 1" 
+          @click="goToPreviousPage"
+        >
           Anterior
         </button>
+        
         <span>Página {{ page }} / {{ pageCount }}</span>
+        
         <button
-          class="rounded-md bg-gray-100 text-gray-800 hover:bg-gray-200 focus:outline-none focus:ring-4 focus:ring-gray-300 px-3 py-1.5"
-          :disabled="page >= pageCount" @click="page = Math.min(pageCount, page + 1); updateSelectionOnPageChange()">
+          :class="paginationButtonClasses"
+          :disabled="page >= pageCount" 
+          @click="goToNextPage"
+        >
           Siguiente
         </button>
       </div>

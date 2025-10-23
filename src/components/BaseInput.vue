@@ -1,90 +1,128 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-interface Props {
+// Propiedades que acepta nuestro input personalizado
+interface InputProps {
   modelValue?: string | number | null
   label?: string
   placeholder?: string
   type?: string
   disabled?: boolean
   required?: boolean
-  id?: string
   error?: string
   helper?: string
 }
 
-const props = withDefaults(defineProps<Props>(), {
+// Valores por defecto - mantenemos simplicidad
+const props = withDefaults(defineProps<InputProps>(), {
   type: 'text',
   modelValue: '',
   disabled: false,
   required: false,
 })
 
+// Eventos que emite el componente - simplificados
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: string | number | null): void
-  (e: 'focus', ev: FocusEvent): void
-  (e: 'blur', ev: FocusEvent): void
-  (e: 'keydown', ev: KeyboardEvent): void
-  (e: 'paste', ev: ClipboardEvent): void
-  (e: 'input', ev: Event): void
-  (e: 'change', ev: Event): void
+  'update:modelValue': [value: string | number | null]
 }>()
 
+// Clases CSS computadas de manera más legible
 const inputClasses = computed(() => {
-  const base =
-    'block w-full rounded-md border px-3 py-2 text-gray-900 placeholder:text-gray-400 shadow-sm focus:outline-none focus:ring-2 disabled:bg-gray-100 disabled:text-gray-500'
-  const ok = 'border-gray-300 focus:border-blue-500 focus:ring-blue-500'
-  const err = 'border-red-500 focus:border-red-500 focus:ring-red-500'
-  return `${base} ${props.error ? err : ok}`
+  // Clases base que siempre se aplican
+  const baseClasses = [
+    'block',
+    'w-full',
+    'rounded-md',
+    'border',
+    'px-3',
+    'py-2',
+    'text-gray-900',
+    'placeholder:text-gray-400',
+    'shadow-sm',
+    'transition-colors',
+    'duration-200',
+    'focus:outline-none',
+    'focus:ring-2',
+    'disabled:bg-gray-100',
+    'disabled:text-gray-500',
+    'disabled:cursor-not-allowed'
+  ]
+
+  // Clases según el estado (error o normal)
+  const stateClasses = props.error
+    ? [
+        'border-red-500',
+        'focus:border-red-500',
+        'focus:ring-red-500'
+      ]
+    : [
+        'border-gray-300',
+        'focus:border-blue-500',
+        'focus:ring-blue-500'
+      ]
+
+  return [...baseClasses, ...stateClasses].join(' ')
 })
 
-function onInput(e: Event) {
-  const target = e.target as HTMLInputElement
+// Manejador de input simplificado y más claro
+const handleInput = (event: Event) => {
+  const target = event.target as HTMLInputElement
   let value: string | number | null = target.value
-  if (props.type === 'number') {
-    const num = Number(value)
-    value = Number.isNaN(num) ? null : num
-  }
-  emit('update:modelValue', value)
-  emit('input', e)
-}
 
-function onFocus(e: FocusEvent) {
-  emit('focus', e)
-}
-function onBlur(e: FocusEvent) {
-  emit('blur', e)
-  emit('change', e)
-}
-function onKeydown(e: KeyboardEvent) {
-  emit('keydown', e)
-}
-function onPaste(e: ClipboardEvent) {
-  emit('paste', e)
+  // Convertimos a número si el tipo es numérico
+  if (props.type === 'number') {
+    const numericValue = Number(value)
+    value = Number.isNaN(numericValue) ? null : numericValue
+  }
+
+  // Emitimos el nuevo valor
+  emit('update:modelValue', value)
 }
 </script>
 
 <template>
+  <!--
+    Input base reutilizable con todas las mejores prácticas:
+    - v-bind="$attrs" para pasar todos los atributos automáticamente
+    - Manejo simplificado de eventos
+    - Estados visuales claros para errores
+  -->
   <div class="space-y-1">
-    <label v-if="label" :for="id" class="text-sm font-medium text-gray-700">
-      {{ label }} <span v-if="required" class="text-gray-400">(REQ)</span>
+    <!-- Label opcional con indicador de requerido -->
+    <label
+      v-if="label"
+      :for="$attrs.id as string"
+      class="text-sm font-medium text-gray-700"
+    >
+      {{ label }}
+      <span v-if="required" class="text-red-500 ml-1">*</span>
     </label>
+
+    <!-- Input principal con todas las funcionalidades -->
     <input
-      :id="id"
+      v-bind="$attrs"
       :type="type"
-      :value="modelValue as any"
+      :value="modelValue"
       :placeholder="placeholder"
       :disabled="disabled"
       :class="inputClasses"
-      @focus="onFocus"
-      @blur="onBlur"
-      @keydown="onKeydown"
-      @paste="onPaste"
-      @input="onInput"
+      @input="handleInput"
     />
-    <p v-if="helper && !error" class="text-xs text-gray-500">{{ helper }}</p>
-    <p v-if="error" class="text-xs text-red-600">{{ error }}</p>
+
+    <!-- Mensaje de ayuda (solo si no hay error) -->
+    <p
+      v-if="helper && !error"
+      class="text-xs text-gray-500"
+    >
+      {{ helper }}
+    </p>
+
+    <!-- Mensaje de error (prioridad sobre helper) -->
+    <p
+      v-if="error"
+      class="text-xs text-red-600"
+    >
+      {{ error }}
+    </p>
   </div>
 </template>
-
-<style scoped></style>
